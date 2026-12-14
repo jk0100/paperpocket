@@ -15,7 +15,7 @@ No ads, no account, no tracking, and nothing is uploaded. Every step runs on the
   - **Gray:** shadows removed, no color.
   - **Original:** just straightened.
 - **Rotate, reorder, delete.** Rotate a page in 90° steps, move pages earlier or later, or delete them. Tap a page to change its corners or look later; the original photo is kept so nothing is lost.
-- **Save as PDF.** Makes one PDF from all the pages (US Letter, A4, or matching each photo). On a phone, "Share or save to Files" opens the share sheet, so you can save it to Files or Google Drive, email it or message it. "Download" saves it directly.
+- **Save as PDF.** Makes one PDF from all the pages. By default each PDF page matches the shape of the paper with no margins: Letter, A4, Legal and #10 envelopes get their real size, and other paper (receipts, cards) keeps its shape at 11 inches on the long side. US Letter or A4 with margins are in settings. On a phone, "Share or save to Files" opens the share sheet, so you can save it to Files or Google Drive, email it or message it. "Download" saves it directly.
 - **Remembers your work.** Pages are kept on the phone until you tap "New document", so closing the app doesn't lose a half-finished scan.
 
 ## Why it's built this way

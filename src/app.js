@@ -31,8 +31,9 @@ const thumbUrls = new Map();
 // ---------- settings ----------
 
 const SETTINGS_KEY = 'paperpocket.settings';
-const settings = { pageSize: 'letter', filter: 'auto', quality: 'standard' };
+const settings = { pageSize: 'auto', filter: 'auto', quality: 'standard' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* defaults */ }
+if (settings.pageSize === 'fit') settings.pageSize = 'auto';
 
 function saveSettings() {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -632,7 +633,17 @@ async function start() {
     toast('Storage is unavailable, so pages will not be kept');
   });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('offline mode unavailable', err));
+    // Reload once when a newer version takes over, so updates show up right away.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded || editing) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch((err) => console.warn('offline mode unavailable', err));
   }
 }
 

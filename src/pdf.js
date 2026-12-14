@@ -54,16 +54,34 @@ function pdfDate(d) {
   return `(D:${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())})`;
 }
 
+// Common shapes the auto size snaps to, in points (short side, long side).
+export const KNOWN_SHAPES = [
+  ['letter', 612, 792],
+  ['a4', 595.28, 841.89],
+  ['legal', 612, 1008],
+  ['envelope10', 297, 684],
+];
+
+const LONG_SIDE = 792; // 11 in, for paper of unknown size
+
 // Page box and image placement for one page.
 export function layoutPage(imgW, imgH, pageSize) {
-  if (pageSize === 'fit') {
-    const s = 72 / 200;
-    const w = imgW * s;
-    const h = imgH * s;
-    return { pageW: w, pageH: h, x: 0, y: 0, w, h };
+  const landscape = imgW > imgH;
+  if (pageSize === 'auto' || pageSize === 'fit') {
+    const ratio = Math.max(imgW, imgH) / Math.min(imgW, imgH);
+    const known = KNOWN_SHAPES.find(([, a, b]) => Math.abs(ratio / (b / a) - 1) < 0.025);
+    let w;
+    let h;
+    if (known) {
+      [w, h] = landscape ? [known[2], known[1]] : [known[1], known[2]];
+    } else {
+      const s = LONG_SIDE / Math.max(imgW, imgH);
+      w = imgW * s;
+      h = imgH * s;
+    }
+    return { pageW: w, pageH: h, x: 0, y: 0, w, h, shape: known ? known[0] : 'custom' };
   }
   const [a, b] = PAGE_SIZES[pageSize] || PAGE_SIZES.letter;
-  const landscape = imgW > imgH;
   const pageW = landscape ? b : a;
   const pageH = landscape ? a : b;
   const s = Math.min(pageW / imgW, pageH / imgH);
@@ -73,7 +91,7 @@ export function layoutPage(imgW, imgH, pageSize) {
 }
 
 // pages: [{ jpeg: Uint8Array }] -> PDF bytes.
-export function buildPdf(pages, { pageSize = 'letter', title = 'Scan', date = new Date() } = {}) {
+export function buildPdf(pages, { pageSize = 'auto', title = 'Scan', date = new Date() } = {}) {
   if (!pages.length) throw new Error('no pages');
   const enc = new TextEncoder();
   const chunks = [];

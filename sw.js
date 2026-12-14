@@ -1,5 +1,5 @@
 // Caches the app so it opens with no connection; bump VERSION on each release.
-const VERSION = 'paperpocket-v1';
+const VERSION = 'paperpocket-v2';
 const FILES = [
   './',
   'styles.css',
@@ -16,7 +16,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

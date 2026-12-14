@@ -20,8 +20,23 @@ test('fits pages onto Letter and turns wide pages sideways', () => {
   assert.ok(tall.w <= 612 && tall.h <= 792);
   const wide = layoutPage(400, 300, 'a4');
   assert.ok(wide.pageW > wide.pageH);
-  const fit = layoutPage(2000, 1000, 'fit');
-  assert.equal(fit.pageW, fit.w);
+});
+
+test('auto size matches the paper with no margins', () => {
+  const letter = layoutPage(1700, 2200, 'auto');
+  assert.equal(letter.shape, 'letter');
+  assert.deepEqual([letter.pageW, letter.pageH, letter.x, letter.y], [612, 792, 0, 0]);
+  const a4 = layoutPage(1000, 1414, 'auto');
+  assert.equal(a4.shape, 'a4');
+  const envelope = layoutPage(2300, 1000, 'auto');
+  assert.equal(envelope.shape, 'envelope10');
+  assert.deepEqual([envelope.pageW, envelope.pageH], [684, 297]);
+  const receipt = layoutPage(600, 2400, 'auto');
+  assert.equal(receipt.shape, 'custom');
+  assert.equal(receipt.pageH, 792);
+  assert.equal(receipt.pageW, 198);
+  assert.equal(receipt.w, receipt.pageW);
+  assert.equal(layoutPage(600, 2400, 'fit').shape, 'custom');
 });
 
 test('builds a PDF whose cross-reference table points at each object', () => {
