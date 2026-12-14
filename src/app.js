@@ -65,9 +65,7 @@ function toast(msg) {
 }
 
 function defaultName() {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `Scan ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return 'Scan';
 }
 
 function uid() {
@@ -626,7 +624,10 @@ for (const [el, key] of [[els.setPageSize, 'pageSize'], [els.setFilter, 'filter'
 }
 
 async function start() {
-  els.docName.value = (await store.getMeta('docName').catch(() => null)) || defaultName();
+  let name = await store.getMeta('docName').catch(() => null);
+  // Older versions put the date in the default name.
+  if (!name || /^Scan \d{4}-\d{2}-\d{2}$/.test(name)) name = defaultName();
+  els.docName.value = name;
   await refresh().catch((err) => {
     console.error(err);
     render();

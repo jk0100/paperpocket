@@ -1,5 +1,5 @@
 // Caches the app so it opens with no connection; bump VERSION on each release.
-const VERSION = 'paperpocket-v2';
+const VERSION = 'paperpocket-v3';
 const FILES = [
   './',
   'styles.css',
