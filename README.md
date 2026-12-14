@@ -61,7 +61,7 @@ After that, open PaperPocket from the home screen icon. It works with no connect
 1. Tap **Scan** and take a photo of the page. Dark, plain backgrounds help it find the edges.
 2. Check the corners and drag any that are off, then tap **Next**.
 3. Pick a look (Auto, Black & white, Gray, Original), rotate if needed, then **Save page**, or **Save & scan next** to keep going.
-4. Name the document at the top, then tap **Save PDF**.
+4. Tap **Save PDF**. The file is called "Scan" unless you tap the name (at the top of the main screen, or in the Save PDF window) and type a new one.
 
 The settings button (top right) sets the page size, the look new pages start with, and image quality.
 

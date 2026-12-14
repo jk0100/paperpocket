@@ -29,7 +29,12 @@
 
       <section class="doc-head">
         <label for="docName" class="sr-only">Document name</label>
-        <input id="docName" class="doc-name" type="text" autocomplete="off" spellcheck="false" />
+        <div class="name-row">
+          <input id="docName" class="doc-name" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+          <button id="renameBtn" class="icon-btn" type="button" aria-label="Rename">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+          </button>
+        </div>
         <div class="doc-meta">
           <span id="pageCount">No pages yet</span>
           <button id="newDocBtn" class="text-btn" type="button" hidden>New document</button>
@@ -141,7 +146,10 @@
     <dialog id="exportSheet" class="sheet">
       <form method="dialog">
         <h2>Your PDF is ready</h2>
-        <p id="exportInfo"></p>
+        <label for="exportName">File name
+          <span class="name-field"><input id="exportName" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" /><span>.pdf</span></span>
+        </label>
+        <p id="exportInfo" class="fine"></p>
         <div class="stack">
           <button id="shareBtn" class="btn primary" type="button">Share or save to Files</button>
           <button id="downloadBtn" class="btn secondary" type="button">Download</button>

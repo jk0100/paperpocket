@@ -12,7 +12,7 @@ const QUALITY = { standard: 0.82, high: 0.92 };
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  docName: $('docName'), pageCount: $('pageCount'), newDocBtn: $('newDocBtn'), empty: $('empty'), pages: $('pages'),
+  docName: $('docName'), renameBtn: $('renameBtn'), exportName: $('exportName'), pageCount: $('pageCount'), newDocBtn: $('newDocBtn'), empty: $('empty'), pages: $('pages'),
   cameraInput: $('cameraInput'), importInput: $('importInput'), exportBtn: $('exportBtn'),
   settingsBtn: $('settingsBtn'), settings: $('settings'), setPageSize: $('setPageSize'), setFilter: $('setFilter'),
   setQuality: $('setQuality'), editor: $('editor'), editTitle: $('editTitle'), editCancel: $('editCancel'),
@@ -25,7 +25,7 @@ const els = {
 
 let pages = [];
 let editing = null;
-let exportFile = null;
+let exportParts = null;
 const thumbUrls = new Map();
 
 // ---------- settings ----------
@@ -496,27 +496,40 @@ window.addEventListener('resize', () => requestAnimationFrame(drawCrop));
 
 // ---------- export ----------
 
-function fileName() {
-  const base = (els.docName.value.trim() || defaultName()).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
-  return `${base}.pdf`;
+function currentName() {
+  return els.docName.value.trim() || defaultName();
+}
+
+function setName(value) {
+  const name = String(value).trim().replace(/\.pdf$/i, '') || defaultName();
+  els.docName.value = name;
+  store.setMeta('docName', name);
+}
+
+// Built on tap so Share keeps the tap's permission and the latest name.
+function makeFile() {
+  const name = currentName();
+  const bytes = buildPdf(exportParts, { pageSize: settings.pageSize, title: name });
+  const base = name.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
+  return new File([bytes], `${base}.pdf`, { type: 'application/pdf' });
 }
 
 async function exportPdf() {
   if (!pages.length) { toast('Scan a page first'); return; }
   try {
     await busy('Making your PDF…', async () => {
-      const parts = await Promise.all(pages.map(async (p) => ({ jpeg: new Uint8Array(await p.processed.arrayBuffer()) })));
-      const bytes = buildPdf(parts, { pageSize: settings.pageSize, title: els.docName.value.trim() || defaultName() });
-      exportFile = new File([bytes], fileName(), { type: 'application/pdf' });
+      exportParts = await Promise.all(pages.map(async (p) => ({ jpeg: new Uint8Array(await p.processed.arrayBuffer()) })));
     });
   } catch (err) {
     console.error(err);
     toast('Could not make the PDF');
     return;
   }
-  const mb = (exportFile.size / (1024 * 1024)).toFixed(1);
-  els.exportInfo.textContent = `${exportFile.name} · ${pages.length} page${pages.length === 1 ? '' : 's'} · ${mb} MB`;
-  els.shareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [exportFile] }));
+  const file = makeFile();
+  const mb = (file.size / (1024 * 1024)).toFixed(1);
+  els.exportName.value = currentName();
+  els.exportInfo.textContent = `${pages.length} page${pages.length === 1 ? '' : 's'} · ${mb} MB`;
+  els.shareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
   els.exportSheet.showModal();
 }
 
@@ -532,9 +545,11 @@ function download(file) {
 }
 
 els.shareBtn.addEventListener('click', async () => {
-  if (!exportFile) return;
+  if (!exportParts) return;
+  setName(els.exportName.value);
+  const file = makeFile();
   try {
-    await navigator.share({ files: [exportFile], title: exportFile.name });
+    await navigator.share({ files: [file], title: file.name });
     els.exportSheet.close();
   } catch (err) {
     if (err.name !== 'AbortError') toast('Sharing failed. Try Download instead.');
@@ -542,7 +557,9 @@ els.shareBtn.addEventListener('click', async () => {
 });
 
 els.downloadBtn.addEventListener('click', () => {
-  if (exportFile) download(exportFile);
+  if (!exportParts) return;
+  setName(els.exportName.value);
+  download(makeFile());
   els.exportSheet.close();
 });
 
@@ -600,10 +617,18 @@ els.saveNextBtn.addEventListener('click', () => {
   savePage();
 });
 
-els.docName.addEventListener('change', () => {
-  if (!els.docName.value.trim()) els.docName.value = defaultName();
-  store.setMeta('docName', els.docName.value.trim());
-});
+// Tapping the name selects it, so typing replaces it; leaving it blank keeps the default.
+function selectOnFocus(input) {
+  input.addEventListener('focus', () => setTimeout(() => input.select(), 0));
+  input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') input.blur(); });
+}
+selectOnFocus(els.docName);
+selectOnFocus(els.exportName);
+els.docName.addEventListener('change', () => setName(els.docName.value));
+els.docName.addEventListener('blur', () => { if (!els.docName.value.trim()) els.docName.value = defaultName(); });
+els.exportName.addEventListener('change', () => setName(els.exportName.value));
+els.exportName.addEventListener('blur', () => { if (!els.exportName.value.trim()) els.exportName.value = defaultName(); });
+els.renameBtn.addEventListener('click', () => els.docName.focus());
 
 els.newDocBtn.addEventListener('click', async () => {
   if (!confirm(`Start a new document? This removes the ${pages.length} page(s) here. Save the PDF first if you need it.`)) return;
