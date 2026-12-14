@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Ad-free, private document scanner that turns phone photos into PDFs on the device.",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "start": "npx --yes serve@14 -l 8080 .",

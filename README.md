@@ -91,3 +91,7 @@ The tests (Node 18 or newer, no installs needed) check page finding on tilted an
 ## Releasing a change
 
 The app is cached on the phone for offline use. After changing any file, bump `VERSION` in `sw.js` (for example to `paperpocket-v2`) and add any new files to its list, so phones pick up the new version. Phones load it the next time the app is opened with a connection, and use it from the launch after that.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
